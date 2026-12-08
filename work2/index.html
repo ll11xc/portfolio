@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>观澜 · 财经数据可视化大屏</title>
+<script src="echarts.min.js"></script>
+<script src="data.js"></script>
+<style>
+  :root {
+    --bg: #050a17;
+    --panel: rgba(15, 32, 63, .55);
+    --line: rgba(88, 155, 255, .22);
+    --cyan: #35e0e6;
+    --blue: #4d8bff;
+    --up: #ff5b5b;
+    --down: #2fd3a5;
+    --ink: #dbe7ff;
+    --muted: #7c93bd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--bg); overflow: hidden; }
+  body {
+    font-family: -apple-system, 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    color: var(--ink);
+    background-image:
+      radial-gradient(1200px 600px at 50% -10%, rgba(47, 107, 255, .28), transparent 70%),
+      linear-gradient(rgba(88,155,255,.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(88,155,255,.055) 1px, transparent 1px);
+    background-size: auto, 48px 48px, 48px 48px;
+  }
+  .stage { width: 1920px; height: 1080px; transform-origin: left top; }
+
+  header {
+    height: 92px; display: flex; align-items: center; padding: 0 34px; position: relative;
+    background: linear-gradient(180deg, rgba(20, 45, 92, .55), transparent);
+    border-bottom: 1px solid var(--line);
+  }
+  header::after {
+    content: ''; position: absolute; left: 50%; bottom: -1px; transform: translateX(-50%);
+    width: 520px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+    box-shadow: 0 0 18px var(--cyan);
+  }
+  .logo {
+    width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+    background: linear-gradient(140deg, #35e0e6, #2f6bff); color: #04101f; font-weight: 800; font-size: 18px;
+    box-shadow: 0 0 22px rgba(53, 224, 230, .45);
+  }
+  .title { margin-left: 14px; }
+  .title h1 { font-size: 26px; letter-spacing: 4px; font-weight: 700; }
+  .title h1 em { font-style: normal; color: var(--cyan); }
+  .title p { font-size: 11px; color: var(--muted); letter-spacing: 2.4px; margin-top: 3px; text-transform: uppercase; }
+  .h-right { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 13px; color: var(--muted); }
+  .h-right b { color: var(--ink); font-size: 15px; letter-spacing: 1px; }
+  .pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--down); box-shadow: 0 0 0 0 rgba(47, 211, 165, .7); animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 10px rgba(47,211,165,0); } 100% { box-shadow: 0 0 0 0 rgba(47,211,165,0); } }
+
+  .indices { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; padding: 18px 30px 6px; }
+  .idx {
+    position: relative; padding: 14px 18px; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(180deg, rgba(47,107,255,.14), rgba(15,32,63,.35));
+    border: 1px solid var(--line);
+  }
+  .idx::before { content: ''; position: absolute; left: 0; top: 0; width: 3px; height: 100%; background: var(--cyan); opacity: .8; }
+  .idx .n { font-size: 12.5px; color: var(--muted); letter-spacing: 1px; }
+  .idx .v { font-size: 27px; font-weight: 700; margin: 6px 0 2px; font-variant-numeric: tabular-nums; letter-spacing: .5px; }
+  .idx .d { font-size: 12px; }
+  .up { color: var(--up); } .down { color: var(--down); }
+
+  .grid {
+    display: grid; padding: 8px 30px 26px; gap: 16px;
+    grid-template-columns: 1fr 1.55fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    height: calc(1080px - 92px - 118px);
+  }
+  .panel {
+    position: relative; border-radius: 12px; padding: 14px 16px 6px;
+    background: var(--panel); border: 1px solid var(--line);
+    backdrop-filter: blur(6px);
+    box-shadow: inset 0 0 40px rgba(47, 107, 255, .08);
+  }
+  .panel::before, .panel::after {
+    content: ''; position: absolute; width: 14px; height: 14px; border: 1px solid var(--cyan); opacity: .75;
+  }
+  .panel::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+  .panel::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+  .p-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .p-head h3 { font-size: 14.5px; font-weight: 600; letter-spacing: 1.2px; }
+  .p-head h3 span { display: inline-block; width: 4px; height: 13px; background: var(--cyan); margin-right: 8px; vertical-align: -1px; border-radius: 2px; box-shadow: 0 0 10px var(--cyan); }
+  .p-head .sub { font-size: 11px; color: var(--muted); letter-spacing: .6px; }
+  .chart { width: 100%; height: calc(100% - 34px); }
+
+  footer {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 30px; display: flex; align-items: center;
+    padding: 0 34px; font-size: 11px; color: #4e6388; border-top: 1px solid rgba(88,155,255,.12);
+    justify-content: space-between;
+  }
+  .badge { padding: 1px 8px; border: 1px solid rgba(53,224,230,.35); color: var(--cyan); border-radius: 20px; font-size: 10px; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <header>
+    <div class="logo">观</div>
+    <div class="title">
+      <h1>观澜 <em>·</em> 市场数据可视化大屏</h1>
+      <p>Market Overview Dashboard</p>
+    </div>
+    <div class="h-right">
+      <span class="pulse"></span>
+      <span>数据源：公开行情快照</span>
+      <span>更新 <b id="gen">--</b></span>
+      <span id="clock"></span>
+    </div>
+  </header>
+
+  <section class="indices" id="indices"></section>
+
+  <section class="grid">
+    <div class="panel">
+      <div class="p-head"><h3><span></span>板块涨跌排行</h3><span class="sub">申万一级 · 涨跌幅</span></div>
+      <div class="chart" id="sectors"></div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><h3><span></span>指数走势与成交额</h3><span class="sub">近 60 个交易日</span></div>
+      <div class="chart" id="trend"></div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><h3><span></span>主力净流入 TOP10</h3><span class="sub">单位：亿元</span></div>
+      <div class="chart" id="flow"></div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><h3><span></span>涨跌家数分布</h3><span class="sub">全市场</span></div>
+      <div class="chart" id="breadth"></div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><h3><span></span>行业景气雷达</h3><span class="sub">六维景气评分</span></div>
+      <div class="chart" id="radar"></div>
+    </div>
+    <div class="panel">
+      <div class="p-head"><h3><span></span>北向资金净流入</h3><span class="sub">近 10 交易日 · 亿元</span></div>
+      <div class="chart" id="north"></div>
+    </div>
+  </section>
+
+  <footer>
+    <span>指标口径：涨跌幅按前收盘计算；主力净流入取超大单+大单；北向资金为沪深港通合计。<span class="badge">演示数据</span></span>
+    <span>观澜 Dashboard · 纯静态部署 / 支持 FastAPI 实时接口</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  const D = window.DASH_DATA || {};
+  const fmt = (n, d = 2) => Number(n).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const upDown = (n) => (n >= 0 ? 'up' : 'down');
+
+  // 顶部指数
+  const wrap = document.getElementById('indices');
+  (D.indices || []).forEach((it) => {
+    const el = document.createElement('div');
+    el.className = 'idx';
+    const sign = it.change >= 0 ? '+' : '';
+    el.innerHTML =
+      '<div class="n">' + it.name + '</div>' +
+      '<div class="v ' + upDown(it.change) + '">' + fmt(it.value) + '</div>' +
+      '<div class="d ' + upDown(it.change) + '">' + sign + fmt(it.change) + '  ' + sign + fmt(it.pct) + '%</div>';
+    wrap.appendChild(el);
+  });
+  document.getElementById('gen').textContent = (D.generatedAt || '--').slice(5, 16);
+
+  // 时钟
+  const clock = document.getElementById('clock');
+  const tick = () => {
+    const d = new Date();
+    const p = (n) => String(n).padStart(2, '0');
+    clock.textContent = d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+  };
+  tick(); setInterval(tick, 1000);
+
+  const axis = {
+    axisLine: { lineStyle: { color: 'rgba(124,147,189,.35)' } },
+    axisLabel: { color: '#7c93bd', fontSize: 11 },
+    splitLine: { lineStyle: { color: 'rgba(88,155,255,.10)' } },
+  };
+  const charts = [];
+
+  function mk(id, option) {
+    const c = echarts.init(document.getElementById(id));
+    c.setOption(option);
+    charts.push(c);
+    return c;
+  }
+
+  // 板块涨跌：横向正负条
+  const sec = (D.sectors || []).slice().sort((a, b) => a.pct - b.pct); // 类目轴自下而上，升序排列后涨幅最大的显示在顶部
+  mk('sectors', {
+    grid: { left: 6, right: 34, top: 8, bottom: 4, containLabel: true },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: 'rgba(8,20,40,.9)', borderColor: 'rgba(88,155,255,.4)', textStyle: { color: '#dbe7ff', fontSize: 12 } },
+    xAxis: { type: 'value', ...axis, axisLabel: { ...axis.axisLabel, formatter: '{value}%' } },
+    yAxis: {
+      type: 'category', data: sec.map((s) => s.name), axisLine: { show: false }, axisTick: { show: false },
+      axisLabel: {
+        margin: 12,
+        formatter: (name, idx) => {
+          const v = sec[idx] ? sec[idx].pct : 0;
+          return '{n|' + name + '} {' + (v >= 0 ? 'u' : 'd') + '|' + (v >= 0 ? '+' : '') + v + '%}';
+        },
+        rich: {
+          n: { color: '#a9bcdd', fontSize: 11, width: 52, align: 'left' },
+          u: { color: '#ff5b5b', fontSize: 11, width: 40, align: 'right' },
+          d: { color: '#2fd3a5', fontSize: 11, width: 40, align: 'right' },
+        },
+      },
+    },
+    series: [{
+      type: 'bar', barWidth: 10,
+      data: sec.map((s) => ({
+        value: s.pct,
+        itemStyle: {
+          borderRadius: 3,
+          color: new echarts.graphic.LinearGradient(s.pct >= 0 ? 1 : 0, 0, s.pct >= 0 ? 0 : 1, 0, [
+            { offset: 0, color: s.pct >= 0 ? 'rgba(255,91,91,.35)' : 'rgba(47,211,165,.35)' },
+            { offset: 1, color: s.pct >= 0 ? '#ff5b5b' : '#2fd3a5' },
+          ]),
+        },
+      })),
+      label: { show: false },
+    }],
+  });
+
+  // 指数走势 + 成交额
+  const t = D.trend || [];
+  mk('trend', {
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,20,40,.9)', borderColor: 'rgba(88,155,255,.4)', textStyle: { color: '#dbe7ff', fontSize: 12 } },
+    legend: { data: ['收盘价', '成交额'], right: 8, top: 0, itemWidth: 10, itemHeight: 8, textStyle: { color: '#7c93bd', fontSize: 11 } },
+    grid: { left: 6, right: 10, top: 32, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: t.map((x) => x.date), ...axis, axisLabel: { ...axis.axisLabel, interval: 9 } },
+    yAxis: [
+      { type: 'value', ...axis, scale: true },
+      { type: 'value', ...axis, splitLine: { show: false }, axisLabel: { ...axis.axisLabel, formatter: '{value}亿' } },
+    ],
+    series: [
+      {
+        name: '收盘价', type: 'line', smooth: true, symbol: 'none', data: t.map((x) => x.close),
+        lineStyle: { width: 2.4, color: '#35e0e6', shadowColor: 'rgba(53,224,230,.55)', shadowBlur: 12 },
+        areaStyle: {
+          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: 'rgba(53,224,230,.32)' }, { offset: 1, color: 'rgba(53,224,230,0)' },
+          ]),
+        },
+      },
+      {
+        name: '成交额', type: 'bar', yAxisIndex: 1, data: t.map((x) => x.amount), barWidth: '46%',
+        itemStyle: { color: 'rgba(77,139,255,.42)', borderRadius: [3, 3, 0, 0] },
+      },
+    ],
+  });
+
+  // 主力净流入 TOP10
+  const flow = (D.flow || []).slice().sort((a, b) => a.value - b.value);
+  mk('flow', {
+    grid: { left: 6, right: 44, top: 8, bottom: 4, containLabel: true },
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, backgroundColor: 'rgba(8,20,40,.9)', borderColor: 'rgba(88,155,255,.4)', textStyle: { color: '#dbe7ff', fontSize: 12 } },
+    xAxis: { type: 'value', ...axis },
+    yAxis: { type: 'category', data: flow.map((f) => f.name), axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: '#a9bcdd', fontSize: 11 } },
+    series: [{
+      type: 'bar', barWidth: 9,
+      data: flow.map((f) => ({ value: f.value, itemStyle: { borderRadius: [0, 4, 4, 0], color: f.value >= 0 ? '#4d8bff' : '#2fd3a5' } })),
+      label: { show: true, position: 'right', color: '#9fb3d6', fontSize: 10.5, formatter: (p) => (p.value > 0 ? '+' : '') + p.value },
+    }],
+  });
+
+  // 涨跌家数：环形 + 中心数字
+  const b = D.breadth || { up: 0, down: 0, flat: 0 };
+  mk('breadth', {
+    tooltip: { trigger: 'item', backgroundColor: 'rgba(8,20,40,.9)', borderColor: 'rgba(88,155,255,.4)', textStyle: { color: '#dbe7ff', fontSize: 12 } },
+    legend: { bottom: 4, icon: 'circle', itemWidth: 8, itemHeight: 8, textStyle: { color: '#7c93bd', fontSize: 11 } },
+    color: ['#ff5b5b', '#2fd3a5', '#5c729a'],
+    series: [{
+      type: 'pie', radius: ['54%', '74%'], center: ['50%', '46%'],
+      itemStyle: { borderColor: '#0a1730', borderWidth: 3, borderRadius: 4 },
+      label: { show: true, position: 'center', formatter: b.upLabel || ('上涨 ' + b.up + ' 家'), fontSize: 13, color: '#dbe7ff', lineHeight: 22 },
+      emphasis: { label: { fontSize: 14, fontWeight: 600 } },
+      data: [
+        { name: '上涨', value: b.up }, { name: '下跌', value: b.down }, { name: '平盘', value: b.flat },
+      ],
+    }],
+  });
+
+  // 行业雷达
+  const r = D.radar || { indicators: [], values: [] };
+  mk('radar', {
+    tooltip: { backgroundColor: 'rgba(8,20,40,.9)', borderColor: 'rgba(88,155,255,.4)', textStyle: { color: '#dbe7ff', fontSize: 12 } },
+    radar: {
+      center: ['50%', '54%'], radius: '64%',
+      indicator: r.indicators,
+      axisName: { color: '#9fb3d6', fontSize: 11 },
+      splitLine: { lineStyle: { color: 'rgba(88,155,255,.18)' } },
+      splitArea: { areaStyle: { color: ['rgba(47,107,255,.04)', 'rgba(47,107,255,.09)'] } },
+      axisLine: { lineStyle: { color: 'rgba(88,155,255,.18)' } },
+    },
+    series: [{
+      type: 'radar',
+      data: [{
+        value: r.values, name: '景气指数',
+        symbolSize: 5,
+        lineStyle: { color: '#35e0e6', width: 2 },
+        itemStyle: { color: '#35e0e6' },
+        areaStyle: { color: 'rgba(53,224,230,.22)' },
+      }],
+    }],
+  });
+
+  // 北向资金
+  const nb = D.northbound || [];
+  mk('north', {
+    tooltip: { trigger: 'axis', backgroundColor: 'rgba(8,20,40,.9)', borderColor: 'rgba(88,155,255,.4)', textStyle: { color: '#dbe7ff', fontSize: 12 } },
+    grid: { left: 6, right: 12, top: 12, bottom: 4, containLabel: true },
+    xAxis: { type: 'category', data: nb.map((x) => x.date), ...axis, axisLabel: { ...axis.axisLabel, interval: 1, rotate: 0 } },
+    yAxis: { type: 'value', ...axis },
+    series: [{
+      type: 'bar', barWidth: '48%',
+      data: nb.map((x) => ({ value: x.value, itemStyle: { borderRadius: [3, 3, 0, 0], color: x.value >= 0 ? '#ff5b5b' : '#2fd3a5' } })),
+      label: { show: true, position: 'top', color: '#8ea6cc', fontSize: 10 },
+    }],
+  });
+
+  // 等比缩放适配投屏
+  function fit() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    const st = document.getElementById('stage');
+    st.style.transform = 'scale(' + s + ')';
+    st.style.marginLeft = (window.innerWidth - 1920 * s) / 2 + 'px';
+    charts.forEach((c) => c.resize());
+  }
+  window.addEventListener('resize', fit);
+  fit();
+})();
+</script>
+</body>
+</html>

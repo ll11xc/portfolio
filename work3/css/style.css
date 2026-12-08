@@ -1,0 +1,397 @@
+/* ==========================================================================
+   style.css —— 页面外壳样式
+   职责：深色霓虹主题、状态栏、画布自适应、开始/结算浮层、移动端虚拟按键
+   ========================================================================== */
+
+:root {
+  --bg: #0b0e14;
+  --panel: #151b28;
+  --panel-2: #1b2436;
+  --line: #253048;
+  --text: #e6ecff;
+  --muted: #8794b4;
+  --blue: #4ea8ff;
+  --pink: #ff6b9d;
+  --gold: #ffcf5c;
+  --green: #57e08d;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 50% 0%, #1b2436 0%, transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+}
+
+/* ---------------------------- 顶部状态栏 ---------------------------- */
+#hud {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  /* 不用 opacity 过渡：切换到后台标签页时过渡可能被暂停，
+     导致状态栏长期处于半透明状态，这里直接瞬时切换更稳妥 */
+}
+
+/* 菜单状态下隐藏状态栏（保留占位，避免画布上下跳动） */
+#hud.inactive {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.player-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.player-card.hidden {
+  visibility: hidden;
+}
+
+.player-card .p-name {
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+#card-p1 .p-name {
+  color: var(--blue);
+}
+
+#card-p2 .p-name {
+  color: var(--pink);
+}
+
+.p-stat {
+  color: var(--muted);
+}
+
+.p-stat b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 96px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#hud-mode {
+  color: var(--gold);
+  font-weight: 600;
+}
+
+#hud-extra {
+  color: var(--muted);
+}
+
+/* ---------------------------- 画布舞台 ---------------------------- */
+#stage {
+  position: relative;
+  line-height: 0;
+}
+
+#game {
+  display: block;
+  border-radius: 14px;
+  background: #10151f;
+  box-shadow:
+    0 0 0 1px var(--line),
+    0 18px 50px rgba(0, 0, 0, 0.55);
+  touch-action: none;
+}
+
+/* ---------------------------- 浮层与面板 ---------------------------- */
+#overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: rgba(8, 11, 17, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: opacity 0.18s ease;
+}
+
+#overlay[hidden],
+#overlay .panel[hidden] {
+  display: none;
+}
+
+.panel {
+  width: min(88%, 420px);
+  padding: 22px 24px;
+  text-align: center;
+  /* #stage 为了消除 canvas 底部空隙把 line-height 设为 0，
+     面板内部必须显式还原，否则标题与说明文字的行高会是 0 而互相重叠 */
+  line-height: 1.55;
+  background: var(--panel-2);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+}
+
+.panel h1 {
+  font-size: 30px;
+  line-height: 1.25;
+  margin: 0 0 4px;
+  letter-spacing: 6px;
+  /* 不用 background-clip:text（部分浏览器 / 无头渲染下会整段透明），改用纯色 + 光晕 */
+  color: #dceaff;
+  text-shadow:
+    0 0 14px rgba(78, 168, 255, 0.75),
+    0 0 34px rgba(78, 168, 255, 0.35),
+    0 2px 0 rgba(0, 0, 0, 0.45);
+}
+
+.panel h2 {
+  font-size: 24px;
+  line-height: 1.35;
+  margin: 0 0 8px;
+}
+
+.panel .sub {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+/* 结算面板：用纵向 flex 排布，避免标题与说明文字因行高/中外字体差异重叠 */
+#panel-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+#panel-result[hidden] {
+  display: none;
+}
+
+#panel-result .btns {
+  width: 100%;
+}
+
+.keys {
+  list-style: none;
+  margin: 16px 0 18px;
+  padding: 0;
+  font-size: 12.5px;
+  line-height: 2;
+  color: var(--muted);
+  text-align: left;
+}
+
+.keys b {
+  color: var(--text);
+}
+
+.keys em {
+  font-style: normal;
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-size: 11.5px;
+}
+
+.i-bomb {
+  background: rgba(255, 207, 92, 0.16);
+  color: var(--gold);
+}
+
+.i-fire {
+  background: rgba(255, 107, 157, 0.16);
+  color: var(--pink);
+}
+
+.i-speed {
+  background: rgba(87, 224, 141, 0.16);
+  color: var(--green);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 5px;
+  margin: 0 1px;
+  font-family: inherit;
+  font-size: 11px;
+  line-height: 18px;
+  color: var(--text);
+  background: #232d44;
+  border: 1px solid #2f3c5a;
+  border-bottom-width: 2px;
+  border-radius: 5px;
+}
+
+.btns {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+.btn {
+  flex: 1;
+  padding: 11px 16px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: #232d44;
+  border: 1px solid #2f3c5a;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+
+.btn:hover {
+  background: #2b3757;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn.primary {
+  color: #071019;
+  background: linear-gradient(180deg, #7fc2ff, var(--blue));
+  border-color: transparent;
+}
+
+.btn.primary:hover {
+  background: linear-gradient(180deg, #9ed2ff, #63b3ff);
+}
+
+#result-desc {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  margin: 0 0 20px;
+}
+
+/* ---------------------------- 移动端虚拟按键 ---------------------------- */
+#touch {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  width: min(96vw, 560px);
+  margin-top: 2px;
+}
+
+.dpad {
+  position: relative;
+  width: 132px;
+  height: 132px;
+}
+
+.tbtn {
+  position: absolute;
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(35, 45, 68, 0.92);
+  border: 1px solid #35425f;
+  border-radius: 10px;
+  touch-action: none;
+  user-select: none;
+}
+
+.tbtn:active {
+  background: rgba(78, 168, 255, 0.35);
+}
+
+.tbtn.up {
+  left: 45px;
+  top: 0;
+}
+
+.tbtn.down {
+  left: 45px;
+  bottom: 0;
+}
+
+.tbtn.left {
+  left: 0;
+  top: 45px;
+}
+
+.tbtn.right {
+  right: 0;
+  top: 45px;
+}
+
+.tbtn.bomb {
+  position: static;
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  font-size: 17px;
+  color: #1a0b0b;
+  background: radial-gradient(circle at 35% 30%, #ff9d6e, #ff5b5b);
+  border-color: #ff8a8a;
+}
+
+/* 触屏设备（无 hover）才显示虚拟按键 */
+@media (hover: none) and (pointer: coarse) {
+  #touch {
+    display: flex;
+  }
+}
+
+/* 窄屏小高度时收紧间距 */
+@media (max-height: 720px) {
+  #hud {
+    min-height: 38px;
+  }
+
+  .player-card {
+    padding: 5px 10px;
+    font-size: 12px;
+    gap: 7px;
+  }
+}

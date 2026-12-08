@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0b0e14" />
+  <title>泡泡堂 · 炸弹人小游戏</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- ============ 顶部状态栏 ============ -->
+    <header id="hud" class="inactive">
+      <div class="player-card" id="card-p1">
+        <span class="p-name">P1</span>
+        <span class="p-stat">命 <b id="p1-lives">3</b></span>
+        <span class="p-stat">弹 <b id="p1-bombs">1</b></span>
+        <span class="p-stat">火 <b id="p1-power">1</b></span>
+        <span class="p-stat">速 <b id="p1-speed">5.2</b></span>
+      </div>
+
+      <div class="hud-mid">
+        <span id="hud-mode">单人闯关</span>
+        <span id="hud-extra">剩余敌人 3</span>
+      </div>
+
+      <div class="player-card hidden" id="card-p2">
+        <span class="p-name">P2</span>
+        <span class="p-stat">命 <b id="p2-lives">1</b></span>
+        <span class="p-stat">弹 <b id="p2-bombs">1</b></span>
+        <span class="p-stat">火 <b id="p2-power">1</b></span>
+        <span class="p-stat">速 <b id="p2-speed">5.2</b></span>
+      </div>
+    </header>
+
+    <!-- ============ 游戏画布区域 ============ -->
+    <div id="stage">
+      <canvas id="game" width="600" height="520"></canvas>
+
+      <!-- 开始菜单 / 结算浮层 -->
+      <div id="overlay">
+        <section class="panel" id="panel-menu">
+          <h1>泡泡堂</h1>
+          <p class="sub">网格移动 · 放置炸弹 · 连锁爆破</p>
+          <ul class="keys">
+            <li><b>P1</b>：<kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移动，<kbd>空格</kbd> 放炸弹</li>
+            <li><b>P2</b>：<kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> 移动，<kbd>Enter</kbd> 放炸弹</li>
+            <li>炸开砖块拾取道具：<em class="i-bomb">弹 +1</em> <em class="i-fire">火 +1</em> <em class="i-speed">速 +</em></li>
+          </ul>
+          <div class="btns">
+            <button class="btn primary" data-mode="solo">单人闯关</button>
+            <button class="btn" data-mode="duel">双人对战</button>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-result" hidden>
+          <h2 id="result-title">胜利</h2>
+          <p id="result-desc"></p>
+          <div class="btns">
+            <button class="btn primary" id="btn-again">再来一局</button>
+            <button class="btn" id="btn-menu">返回菜单</button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ============ 触屏虚拟按键（移动端显示） ============ -->
+    <div id="touch">
+      <div class="dpad">
+        <button class="tbtn up" data-key="KeyW" aria-label="上">▲</button>
+        <button class="tbtn left" data-key="KeyA" aria-label="左">◀</button>
+        <button class="tbtn right" data-key="KeyD" aria-label="右">▶</button>
+        <button class="tbtn down" data-key="KeyS" aria-label="下">▼</button>
+      </div>
+      <button class="tbtn bomb" data-key="Space" aria-label="放炸弹">放</button>
+    </div>
+  </div>
+
+  <!-- 按依赖顺序加载：常量 → 音效 → 地图 → 实体 → 输入 → 渲染 → 主控 -->
+  <script src="js/config.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/map.js"></script>
+  <script src="js/item.js"></script>
+  <script src="js/bomb.js"></script>
+  <script src="js/explosion.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/enemy.js"></script>
+  <script src="js/input.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

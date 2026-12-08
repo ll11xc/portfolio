@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>刘轩成 · 作品集</title>
+<style>
+  :root {
+    --ink: #16202f; --muted: #6b7891; --line: #e8edf6; --bg: #f7f9fd;
+    --brand: #2f6bff; --card: #fff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 68px 24px 80px; }
+  header { margin-bottom: 44px; }
+  .eyebrow { font-size: 12px; letter-spacing: 2.4px; color: var(--brand); text-transform: uppercase; font-weight: 600; }
+  h1 { font-size: 38px; letter-spacing: .5px; margin: 12px 0 10px; }
+  .lead { color: var(--muted); font-size: 15px; line-height: 1.9; max-width: 640px; }
+  .tagline { margin-top: 18px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tagline span {
+    font-size: 12px; color: #40506b; background: #fff; border: 1px solid var(--line);
+    border-radius: 20px; padding: 5px 12px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column; transition: .2s; box-shadow: 0 6px 20px rgba(22,32,47,.05);
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 16px 34px rgba(22,32,47,.11); }
+  .shot { aspect-ratio: 16 / 10; overflow: hidden; background: #eef2fa; border-bottom: 1px solid var(--line); }
+  .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top left; display: block; }
+  .body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .body h2 { font-size: 16px; letter-spacing: .2px; }
+  .body p { color: var(--muted); font-size: 12.5px; line-height: 1.8; margin: 8px 0 14px; flex: 1; }
+  .stack { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .stack i {
+    font-style: normal; font-size: 11px; color: #4b5b78; background: #f2f6fd;
+    border-radius: 6px; padding: 3px 7px;
+  }
+  .go {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    height: 38px; border-radius: 10px; background: var(--brand); color: #fff; font-size: 13px;
+    text-decoration: none; font-weight: 500;
+  }
+  .go:hover { background: #1f57e6; }
+  footer {
+    margin-top: 56px; padding-top: 22px; border-top: 1px solid var(--line);
+    color: #8d99b0; font-size: 12px; line-height: 1.9;
+  }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } h1 { font-size: 30px; } .wrap { padding-top: 44px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Portfolio · 2026</div>
+    <h1>刘轩成 · 作品集</h1>
+    <p class="lead">
+      三件可以直接点开跑的完整项目：一套 B 端管理后台、一块数据大屏、一个零依赖的 H5 小游戏。
+      每件都能本地复现，源码、接口与说明都在一起。
+    </p>
+    <div class="tagline">
+      <span>Vue 3 + TypeScript</span>
+      <span>Node.js / Express</span>
+      <span>Python / FastAPI</span>
+      <span>ECharts</span>
+      <span>Canvas 2D</span>
+    </div>
+  </header>
+
+  <section class="grid">
+    <article class="card">
+      <div class="shot"><img src="assets/work1.png" alt="巡检云后台截图" loading="lazy" /></div>
+      <div class="body">
+        <h2>巡检云 · 设备巡检与工单管理后台</h2>
+        <p>设备台账、巡检记录、异常工单闭环与健康度看板，含 JWT 鉴权与角色菜单权限。</p>
+        <div class="stack"><i>Vue3</i><i>TypeScript</i><i>Element Plus</i><i>Express</i><i>SQLite</i></div>
+        <a class="go" href="work1/index.html?demo=1#/dashboard">打开演示 →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="shot"><img src="assets/work2.png" alt="观澜大屏截图" loading="lazy" /></div>
+      <div class="body">
+        <h2>观澜 · 财经数据可视化大屏</h2>
+        <p>采集公开行情、统一口径后投屏呈现：指数、板块强弱、资金流、涨跌家数与行业雷达。</p>
+        <div class="stack"><i>Python</i><i>akshare</i><i>FastAPI</i><i>ECharts</i></div>
+        <a class="go" href="work2/index.html">打开演示 →</a>
+      </div>
+    </article>
+
+    <article class="card">
+      <div class="shot"><img src="assets/work3.png" alt="泡泡堂游戏截图" loading="lazy" /></div>
+      <div class="body">
+        <h2>泡泡堂 · 双人对战 H5 小游戏</h2>
+        <p>零依赖 Canvas 手写引擎，单人闯关 + 双人对战，移动端虚拟摇杆，39 项无头自测。</p>
+        <div class="stack"><i>Canvas 2D</i><i>原生 JS</i><i>Web Audio</i></div>
+        <a class="go" href="work3/index.html">打开演示 →</a>
+      </div>
+    </article>
+  </section>
+
+  <footer>
+    <div>演示说明：后台与游戏为前端直跑，数据为虚构示例；大屏数值来自样例快照，页面右下角已标注「演示数据」。</div>
+    <div>除演示地址外，每件作品都包含可运行源码与 README，接口、采集脚本、自测脚本齐全。</div>
+  </footer>
+</div>
+</body>
+</html>
